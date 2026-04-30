@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Quest — make＋人・物＋状態</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0f0e1a;--surface:#1a1830;--surface2:#231f3a;
+    --accent:#00c9a7;--accent2:#fc5c7d;--accent3:#7c5cfc;
+    --green:#2ed573;--red:#ff4757;--text:#f0eeff;--muted:#8b7eb8;
+    --border:rgba(0,201,167,0.25);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Nunito','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,0.4) 0%,transparent 100%),
+      radial-gradient(1px 1px at 80% 10%,rgba(255,255,255,0.3) 0%,transparent 100%),
+      radial-gradient(1.5px 1.5px at 50% 60%,rgba(255,255,255,0.25) 0%,transparent 100%),
+      radial-gradient(1px 1px at 10% 80%,rgba(255,255,255,0.35) 0%,transparent 100%),
+      radial-gradient(2px 2px at 75% 45%,rgba(0,201,167,0.35) 0%,transparent 100%);}
+  .app{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:1.5rem 1.25rem 3rem;min-height:100vh;display:flex;flex-direction:column;}
+  .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+  .logo{font-size:13px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px;}
+  .lives{display:flex;gap:6px;}
+  .heart{font-size:20px;transition:transform 0.3s;}
+  .heart.lost{filter:grayscale(1);opacity:0.3;transform:scale(0.8);}
+
+  .score-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;text-align:center;}
+  .stat-label{font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:4px;}
+  .stat-value{font-size:24px;font-weight:900;}
+  .stat-value.accent{color:var(--accent);}
+  .stat-value.gold{color:#f9ca24;}
+  .stat-value.green{color:var(--green);}
+
+  .progress-wrap{margin-bottom:1.75rem;}
+  .progress-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;}
+  .progress-bg{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+
+  .question-card{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:1.75rem 1.5rem;margin-bottom:1.25rem;animation:cardIn 0.35s cubic-bezier(.4,0,.2,1);}
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  .q-type{font-size:11px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+  .q-text{font-size:18px;font-weight:700;line-height:1.65;color:var(--text);margin-bottom:10px;}
+  .blank{display:inline-block;border-bottom:3px solid var(--accent);min-width:120px;text-align:center;color:var(--accent);padding:0 6px;animation:pulse-blank 1.6s ease-in-out infinite;}
+  @keyframes pulse-blank{0%,100%{border-color:var(--accent)}50%{border-color:var(--accent2)}}
+  .q-hint{font-size:13px;color:var(--muted);background:var(--surface2);border-radius:8px;padding:8px 12px;margin-top:10px;display:flex;align-items:center;gap:6px;}
+  .q-hint::before{content:'💡';font-size:14px;}
+  .q-formula{font-size:12px;background:rgba(0,201,167,0.1);border:1px solid rgba(0,201,167,0.3);border-radius:8px;padding:6px 12px;margin-top:8px;color:var(--accent);font-weight:800;letter-spacing:0.05em;}
+
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:1.25rem;}
+  .option-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:14px 18px;text-align:left;cursor:pointer;font-size:15px;font-weight:700;color:var(--text);font-family:'Nunito',sans-serif;transition:border-color 0.15s,background 0.15s,transform 0.12s;display:flex;align-items:center;gap:14px;animation:optIn 0.3s cubic-bezier(.4,0,.2,1) both;}
+  .option-btn:nth-child(1){animation-delay:0.05s}.option-btn:nth-child(2){animation-delay:0.1s}
+  .option-btn:nth-child(3){animation-delay:0.15s}.option-btn:nth-child(4){animation-delay:0.2s}
+  @keyframes optIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+  .option-btn:hover:not(:disabled){border-color:var(--accent);background:var(--surface2);transform:translateX(4px);}
+  .option-letter{width:28px;height:28px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:var(--muted);flex-shrink:0;transition:background 0.15s,color 0.15s;}
+  .option-btn:hover:not(:disabled) .option-letter{background:var(--accent);color:#fff;}
+  .option-btn.correct{background:rgba(46,213,115,0.12);border-color:var(--green);}
+  .option-btn.correct .option-letter{background:var(--green);color:#fff;}
+  .option-btn.wrong{background:rgba(255,71,87,0.12);border-color:var(--red);}
+  .option-btn.wrong .option-letter{background:var(--red);color:#fff;}
+  .option-btn:disabled{cursor:default;}
+  .check-icon{margin-left:auto;font-size:18px;}
+
+  .feedback{border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.7;animation:fbIn 0.25s ease;margin-bottom:1rem;}
+  @keyframes fbIn{from{opacity:0;transform:scale(0.97)}to{opacity:1;transform:scale(1)}}
+  .feedback.correct{background:rgba(46,213,115,0.12);border:1px solid rgba(46,213,115,0.4);}
+  .feedback.wrong{background:rgba(255,71,87,0.12);border:1px solid rgba(255,71,87,0.4);}
+  .feedback-head{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .feedback.correct .feedback-head{color:var(--green);}
+  .feedback.wrong .feedback-head{color:var(--red);}
+  .feedback-full{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);font-size:13px;color:#b0a8d0;}
+
+  .points-burst{position:fixed;pointer-events:none;z-index:999;font-size:24px;font-weight:900;color:#f9ca24;animation:burstUp 0.8s ease forwards;}
+  @keyframes burstUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.3)}}
+
+  .next-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:16px;color:#fff;font-size:16px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;letter-spacing:0.04em;transition:transform 0.12s,opacity 0.12s;box-shadow:0 4px 24px rgba(0,201,167,0.35);}
+  .next-btn:hover{transform:translateY(-2px);opacity:0.92;}
+
+  .screen{animation:fadeIn 0.4s ease;}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  /* TITLE */
+  .title-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1rem;}
+  .title-planet{width:120px;height:120px;background:conic-gradient(from 180deg,var(--accent),var(--accent2),var(--accent3),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:0 0 40px rgba(0,201,167,0.5),0 0 80px rgba(252,92,125,0.25);animation:spin 8s linear infinite,bobble 3s ease-in-out infinite;}
+  @keyframes spin{to{filter:hue-rotate(360deg)}}
+  @keyframes bobble{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .title-game{font-size:13px;font-weight:800;letter-spacing:0.2em;color:var(--accent);text-transform:uppercase;}
+  .title-main{font-size:28px;font-weight:900;line-height:1.2;}
+  .title-formula{background:rgba(0,201,167,0.1);border:1.5px solid rgba(0,201,167,0.35);border-radius:14px;padding:14px 20px;width:100%;}
+  .formula-title{font-size:11px;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);margin-bottom:6px;}
+  .formula-body{font-size:20px;font-weight:900;color:var(--accent);letter-spacing:0.05em;}
+  .formula-body span{color:var(--accent2);}
+  .formula-desc{font-size:13px;color:var(--muted);margin-top:6px;}
+  .title-sub{font-size:13px;color:var(--muted);line-height:1.6;}
+  .section-label{font-size:11px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);width:100%;text-align:left;}
+
+  .level-grid{display:flex;flex-direction:column;gap:10px;width:100%;}
+  .level-btn{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;display:flex;align-items:center;gap:14px;transition:border-color 0.15s,background 0.15s,transform 0.12s;text-align:left;}
+  .level-btn:hover,.level-btn.active{border-color:var(--accent);background:var(--surface2);transform:translateX(4px);}
+  .level-icon{font-size:26px;flex-shrink:0;}
+  .level-info{flex:1;}
+  .level-name{font-size:15px;font-weight:800;margin-bottom:2px;}
+  .level-desc{font-size:12px;color:var(--muted);}
+  .level-best{font-size:12px;font-weight:800;color:#f9ca24;white-space:nowrap;}
+
+  .difficulty-row{display:flex;gap:10px;width:100%;}
+  .diff-btn{flex:1;padding:10px 8px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;transition:all 0.15s;display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .diff-btn:hover,.diff-btn.active{border-color:var(--accent);color:var(--text);background:var(--surface2);}
+  .diff-btn .diff-icon{font-size:18px;}
+  .start-btn{width:100%;padding:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:18px;color:#fff;font-size:17px;font-weight:900;font-family:'Nunito',sans-serif;cursor:pointer;letter-spacing:0.06em;box-shadow:0 6px 30px rgba(0,201,167,0.45);transition:transform 0.12s,box-shadow 0.12s;}
+  .start-btn:hover{transform:translateY(-3px);box-shadow:0 10px 40px rgba(0,201,167,0.55);}
+
+  /* RESULT */
+  .result-screen{display:flex;flex-direction:column;align-items:center;gap:1.25rem;}
+  .result-trophy{font-size:80px;line-height:1;animation:trophyIn 0.6s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes trophyIn{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(0)}}
+  .result-grade{font-size:52px;font-weight:900;}
+  .result-msg{font-size:15px;color:var(--muted);text-align:center;line-height:1.6;white-space:pre-line;}
+  .result-stats{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.25rem;}
+  .result-stat-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:14px;}
+  .result-stat-row:last-child{border-bottom:none;}
+  .result-stat-label{color:var(--muted);}
+  .result-stat-val{font-weight:800;font-size:16px;}
+  .detail-list{width:100%;display:flex;flex-direction:column;gap:8px;}
+  .detail-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:flex-start;gap:12px;font-size:13px;}
+  .detail-mark{font-size:18px;flex-shrink:0;margin-top:1px;}
+  .detail-info{flex:1;}
+  .detail-q{color:var(--muted);}
+  .detail-ans{font-weight:800;color:var(--text);margin-top:3px;}
+  .result-actions{display:flex;flex-direction:column;gap:10px;width:100%;}
+  .retry-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:16px;color:#fff;font-size:16px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;box-shadow:0 4px 24px rgba(0,201,167,0.35);transition:transform 0.12s;}
+  .retry-btn:hover{transform:translateY(-2px);}
+  .home-btn{width:100%;padding:14px;background:transparent;border:1.5px solid var(--border);border-radius:16px;color:var(--muted);font-size:15px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;transition:border-color 0.15s,color 0.15s;}
+  .home-btn:hover{border-color:var(--accent);color:var(--text);}
+
+  .gameover-screen{display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;}
+  .gameover-emoji{font-size:80px;animation:shake 0.5s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  .streak-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(249,202,36,0.15);border:1px solid rgba(249,202,36,0.4);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:800;color:#f9ca24;}
+  .hidden{display:none!important;}
+  @media(max-width:400px){.q-text{font-size:15px}.title-main{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TITLE -->
+  <div id="titleScreen" class="screen">
+    <div class="header"><div class="logo">🌟 GrammarQuest</div></div>
+    <div class="title-screen">
+      <div class="title-planet">✨</div>
+      <div>
+        <div class="title-game">Grammar Quest</div>
+        <div class="title-main">make＋人・物<br>＋状態マスター</div>
+      </div>
+      <div class="title-formula">
+        <div class="formula-title">学習する文型</div>
+        <div class="formula-body">make <span>＋ 人・物 ＋</span> 形容詞</div>
+        <div class="formula-desc">「〜を…の状態にする」<br>例: make him happy / make it clear</div>
+      </div>
+      <div class="title-sub">レベルを選んで10問チャレンジ！<br>20問プールからランダム出題 🎲</div>
+      <div class="section-label">レベルを選ぼう</div>
+      <div class="level-grid" id="levelGrid"></div>
+      <div class="section-label" style="margin-top:0.25rem">ライフ数</div>
+      <div class="difficulty-row">
+        <button class="diff-btn active" id="d3" onclick="setLives(3)"><span class="diff-icon">❤️❤️❤️</span>かんたん</button>
+        <button class="diff-btn" id="d2" onclick="setLives(2)"><span class="diff-icon">❤️❤️</span>ふつう</button>
+        <button class="diff-btn" id="d1" onclick="setLives(1)"><span class="diff-icon">❤️</span>むずかしい</button>
+      </div>
+      <button class="start-btn" onclick="startGame()">ゲームスタート ▶</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quizScreen" class="screen hidden">
+    <div class="header">
+      <div class="logo">🌟 GrammarQuest</div>
+      <div class="lives" id="livesDisplay"></div>
+    </div>
+    <div class="score-strip">
+      <div class="stat-card"><div class="stat-label">スコア</div><div class="stat-value accent" id="scoreVal">0</div></div>
+      <div class="stat-card"><div class="stat-label">連続正解</div><div class="stat-value gold" id="streakVal">0</div></div>
+      <div class="stat-card"><div class="stat-label">正解率</div><div class="stat-value green" id="rateVal">—</div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="qNumLabel">問題 1 / 10</span><span id="streakLabel"></span></div>
+      <div class="progress-bg"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div id="questionArea"></div>
+    <div id="optionsArea" class="options"></div>
+    <div id="feedbackArea"></div>
+    <button class="next-btn hidden" id="nextBtn" onclick="nextQuestion()">次の問題へ →</button>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="gameoverScreen" class="screen hidden">
+    <div class="header"><div class="logo">🌟 GrammarQuest</div></div>
+    <div class="gameover-screen" style="padding:2rem 0">
+      <div class="gameover-emoji">💀</div>
+      <div style="font-size:28px;font-weight:900;">ゲームオーバー</div>
+      <div style="font-size:15px;color:var(--muted)">ライフがなくなりました。もう一度チャレンジ！</div>
+      <div class="result-stats" style="width:100%">
+        <div class="result-stat-row"><span class="result-stat-label">獲得スコア</span><span class="result-stat-val" style="color:var(--accent)" id="goScore">0</span></div>
+        <div class="result-stat-row"><span class="result-stat-label">解いた問題数</span><span class="result-stat-val" id="goQs">0</span></div>
+        <div class="result-stat-row"><span class="result-stat-label">最長連続正解</span><span class="result-stat-val" style="color:#f9ca24" id="goStreak">0</span></div>
+      </div>
+      <div class="result-actions" style="width:100%">
+        <button class="retry-btn" onclick="startGame()">もう一度チャレンジ 🔥</button>
+        <button class="home-btn" onclick="showTitle()">タイトルに戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="resultScreen" class="screen hidden">
+    <div class="header"><div class="logo">🌟 GrammarQuest</div></div>
+    <div class="result-screen">
+      <div class="result-trophy" id="resultTrophy">🏆</div>
+      <div class="result-grade" id="resultGrade">S</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-stats" style="width:100%">
+        <div class="result-stat-row"><span class="result-stat-label">最終スコア</span><span class="result-stat-val" style="color:var(--accent)" id="finalScore">0</span></div>
+        <div class="result-stat-row"><span class="result-stat-label">正解数</span><span class="result-stat-val" id="finalCorrect">0 / 10</span></div>
+        <div class="result-stat-row"><span class="result-stat-label">最長連続正解</span><span class="result-stat-val" style="color:#f9ca24" id="finalStreak">0</span></div>
+        <div class="result-stat-row"><span class="result-stat-label">このレベルのベスト</span><span class="result-stat-val" id="finalBest">—</span></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;width:100%">問題別 結果</div>
+      <div class="detail-list" id="detailList"></div>
+      <div class="result-actions" style="width:100%">
+        <button class="retry-btn" onclick="startGame()">もう一度チャレンジ 🔥</button>
+        <button class="home-btn" onclick="showTitle()">タイトルに戻る 🏠</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// 📝 問題データ — make＋人・物＋形容詞（状態）
+//    3レベル × 各20問プール → 毎回ランダム10問出題
+// ================================================================
+const LEVELS = [
+  {
+    id:'lv1', icon:'🌱',
+    name:'Level 1 — 基本',
+    desc:'形容詞を選ぼう（感情・状態の基本表現）',
+    pool:[
+      {
+        type:'形容詞を選ぼう',
+        q:'The good news made everyone _____.',
+        hint:'「そのよいニュースはみんなをハッピーにした」',
+        options:['happy','happily','happiness','happen'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。名詞（happiness）や副詞（happily）は置けません。',
+        full:'The good news made everyone happy.\n（よいニュースがみんなを幸せにした。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The horror movie made the children _____.',
+        hint:'「ホラー映画は子どもたちを怖がらせた」',
+        options:['scared','scare','scaring','scarely'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。scaredは「怖がっている状態」を表す形容詞です。',
+        full:'The horror movie made the children scared.\n（ホラー映画は子どもたちを怖がらせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The long wait made him _____.',
+        hint:'「長い待ち時間が彼をイライラさせた」',
+        options:['angry','anger','angrily','angers'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。名詞（anger）や副詞（angrily）は置けません。',
+        full:'The long wait made him angry.\n（長い待ち時間が彼をイライラさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The sad story made her _____.',
+        hint:'「悲しい話が彼女を悲しい気持ちにさせた」',
+        options:['sad','sadly','sadness','sadden'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。副詞（sadly）や名詞（sadness）は不可です。',
+        full:'The sad story made her sad.\n（悲しい話が彼女を悲しい気持ちにさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The smell of the food made me _____.',
+        hint:'「食べ物のにおいが私をお腹ぺこぺこにさせた」',
+        options:['hungry','hunger','hungrily','hungering'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。hungryは「空腹な状態」を表す形容詞です。',
+        full:'The smell of the food made me hungry.\n（食べ物のにおいでお腹がすいてきた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'Drinking coffee makes me _____.',
+        hint:'「コーヒーを飲むと目が覚める」',
+        options:['awake','awaken','awaking','awoke'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。awakeは「目が覚めている状態」を表す形容詞です。',
+        full:'Drinking coffee makes me awake.\n（コーヒーを飲むと目が覚める。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The exam results made my parents _____.',
+        hint:'「試験結果が両親を誇らしい気持ちにさせた」',
+        options:['proud','pride','proudly','priding'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。proudは「誇りに思っている状態」を表す形容詞です。',
+        full:'The exam results made my parents proud.\n（試験結果が両親を誇らしい気持ちにさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The medicine made him _____.',
+        hint:'「薬が彼を眠くさせた」',
+        options:['sleepy','sleep','sleeping','slept'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。sleepyは「眠い状態」を表す形容詞です。',
+        full:'The medicine made him sleepy.\n（薬が彼を眠くさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The surprise party made her _____.',
+        hint:'「サプライズパーティーが彼女をびっくりさせた」',
+        options:['surprised','surprise','surprisingly','surprising'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。surprisedは「驚いている状態」の形容詞。surprisingは「驚かせる側」。',
+        full:'The surprise party made her surprised.\n（サプライズパーティーで彼女はびっくりした。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The hot weather makes everyone _____.',
+        hint:'「暑い天気はみんなをぐったりさせる」',
+        options:['tired','tire','tiredly','tiring'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。tiredは「疲れている状態」の形容詞。tiringは「疲れさせる側」。',
+        full:'The hot weather makes everyone tired.\n（暑い天気でみんなぐったりする。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The massage made her body _____.',
+        hint:'「マッサージが彼女の体をリラックスさせた」',
+        options:['relaxed','relax','relaxing','relaxedly'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。relaxedは「リラックスした状態」。relaxingは「リラックスさせる側」。',
+        full:'The massage made her body relaxed.\n（マッサージが彼女の体をリラックスさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The loud music made her _____.',
+        hint:'「大きな音楽が彼女を不快にさせた」',
+        options:['uncomfortable','uncomfortably','uncomfort','discomfort'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。uncomfortableは「不快な状態」を表す形容詞です。',
+        full:'The loud music made her uncomfortable.\n（大きな音楽が彼女を不快にさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The cold wind made my hands _____.',
+        hint:'「冷たい風が手をかじかませた（しびれた状態に）」',
+        options:['numb','number','numbly','numbing'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。numbは「感覚がなくなった状態」を表す形容詞です。',
+        full:'The cold wind made my hands numb.\n（冷たい風で手がかじかんだ。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'His kind words made me _____.',
+        hint:'「彼の優しい言葉が私を恥ずかしくさせた（照れた）」',
+        options:['embarrassed','embarrass','embarrassing','embarrassedly'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。embarrassedは「恥ずかしい・照れた状態」。embarrassingは「恥ずかしくさせる側」。',
+        full:'His kind words made me embarrassed.\n（彼の優しい言葉で照れてしまった。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The spicy food made my mouth _____.',
+        hint:'「辛い食べ物が口を熱くした」',
+        options:['hot','heat','hotly','heating'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。hotは「熱い・辛い状態」を表す形容詞です。',
+        full:'The spicy food made my mouth hot.\n（辛い食べ物で口が熱くなった。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The victory made the whole team _____.',
+        hint:'「勝利がチーム全員を興奮させた」',
+        options:['excited','excite','exciting','excitedly'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。excitedは「興奮している状態」。excitingは「興奮させる側」。',
+        full:'The victory made the whole team excited.\n（勝利がチーム全員を興奮させた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The new information made the situation _____.',
+        hint:'「新しい情報が状況を複雑にした」',
+        options:['complicated','complicate','complicating','complicatedly'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。complicatedは「複雑な状態」を表す形容詞です。',
+        full:'The new information made the situation complicated.\n（新しい情報で状況が複雑になった。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The gentle breeze made the room _____.',
+        hint:'「そよ風が部屋を涼しくした」',
+        options:['cool','coolly','coolness','cooling'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。coolは「涼しい状態」を表す形容詞です。',
+        full:'The gentle breeze made the room cool.\n（そよ風で部屋が涼しくなった。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'Eating too much made him _____.',
+        hint:'「食べすぎが彼をぐあいが悪くさせた」',
+        options:['sick','sickness','sickly','sicking'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。sickは「具合が悪い状態」を表す形容詞です。',
+        full:'Eating too much made him sick.\n（食べすぎで彼は具合が悪くなった。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The teacher\'s praise made the student _____.',
+        hint:'「先生のほめ言葉が生徒を自信満々にさせた」',
+        options:['confident','confidence','confidently','confiding'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。confidentは「自信がある状態」を表す形容詞です。',
+        full:'The teacher\'s praise made the student confident.\n（先生のほめ言葉が生徒に自信をつけさせた。）'
+      },
+    ]
+  },
+  {
+    id:'lv2', icon:'🌿',
+    name:'Level 2 — 応用',
+    desc:'紛らわしい形容詞の使い分けに挑戦！',
+    pool:[
+      {
+        type:'形容詞を選ぼう',
+        q:'The boring lecture made all the students _____.',
+        hint:'「退屈な授業が生徒たちを眠くさせた」\n「退屈している」のはどちら？',
+        options:['bored','boring','boredly','boresome'],
+        answer:0,
+        explanation:'boredは「退屈している（人の状態）」。boringは「退屈させる（物・事の性質）」。生徒は退屈している状態なのでbored。',
+        full:'The boring lecture made all the students bored.\n（退屈な授業が生徒たちを眠くさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The news made her deeply _____.',
+        hint:'「そのニュースは彼女を深く傷つけた（傷ついた状態に）」',
+        options:['hurt','hurting','hurtful','hurtly'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。hurtは「傷ついた状態」を表す形容詞としても使えます。',
+        full:'The news made her deeply hurt.\n（そのニュースは彼女を深く傷つけた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The movie made everyone in the theater _____.',
+        hint:'「映画は映画館の全員を感動させた」\n「感動した」のはどちら？',
+        options:['moved','moving','movingly','mover'],
+        answer:0,
+        explanation:'movedは「感動している（人の状態）」。movingは「感動させる（映画などの性質）」。',
+        full:'The movie made everyone in the theater moved.\n（その映画は映画館の全員を感動させた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The long flight made all the passengers _____.',
+        hint:'「長いフライトが全乗客を疲れさせた」\n「疲れている」のはどちら？',
+        options:['exhausted','exhausting','exhaust','exhaustedly'],
+        answer:0,
+        explanation:'exhaustedは「ぐったり疲れた（人の状態）」。exhaustingは「ひどく疲れさせる（物・事の性質）」。',
+        full:'The long flight made all the passengers exhausted.\n（長いフライトが乗客全員をぐったりさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The unexpected gift made him _____.',
+        hint:'「予想外のプレゼントが彼を感激させた」\n「感激した」のはどちら？',
+        options:['touched','touching','touchingly','touchable'],
+        answer:0,
+        explanation:'touchedは「感激している（人の状態）」。touchingは「感動させる（物・事の性質）」。',
+        full:'The unexpected gift made him touched.\n（予想外のプレゼントが彼を感激させた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The confusing instructions made the task _____.',
+        hint:'「わかりにくい説明が作業を難しくした」',
+        options:['difficult','difficulty','difficultly','difficulting'],
+        answer:0,
+        explanation:'make＋目的語（the task）＋形容詞。difficultは「難しい状態」を表す形容詞です。',
+        full:'The confusing instructions made the task difficult.\n（わかりにくい説明で作業が難しくなった。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The good rest made her feel _____.',
+        hint:'「十分な休息が彼女を元気にさせた」',
+        options:['refreshed','refreshing','refresh','refreshedly'],
+        answer:0,
+        explanation:'refreshedは「元気回復した（人の状態）」。refreshingは「爽快にさせる（物・事の性質）」。',
+        full:'The good rest made her feel refreshed.\n（十分な休息が彼女を元気にさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'His rude comment made her _____.',
+        hint:'「彼の失礼な発言が彼女を不快にさせた」',
+        options:['offended','offensive','offend','offendedly'],
+        answer:0,
+        explanation:'offendedは「不快に思っている（人の状態）」。offensiveは「不快感を与える（物・事の性質）」。',
+        full:'His rude comment made her offended.\n（彼の失礼な発言が彼女を不快にさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The sudden loud noise made the baby _____.',
+        hint:'「突然の大きな音が赤ちゃんをびっくりさせた」',
+        options:['startled','startling','startle','startledly'],
+        answer:0,
+        explanation:'startledは「びっくりした（人の状態）」。startlingは「びっくりさせる（物・事の性質）」。',
+        full:'The sudden loud noise made the baby startled.\n（突然の大きな音が赤ちゃんをびっくりさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The trainer\'s encouragement made the athletes _____.',
+        hint:'「トレーナーの励ましが選手たちをやる気にさせた」',
+        options:['motivated','motivating','motivate','motivatedly'],
+        answer:0,
+        explanation:'motivatedは「やる気になっている（人の状態）」。motivatingは「やる気にさせる（物・事の性質）」。',
+        full:'The trainer\'s encouragement made the athletes motivated.\n（トレーナーの励ましが選手たちをやる気にさせた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The clear explanation made the lesson _____.',
+        hint:'「明確な説明が授業を分かりやすくした」',
+        options:['easy','easily','easiness','easing'],
+        answer:0,
+        explanation:'make＋目的語（the lesson）＋形容詞。easyは「簡単な・わかりやすい状態」。副詞（easily）は不可。',
+        full:'The clear explanation made the lesson easy.\n（明確な説明が授業を分かりやすくした。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'His funny face made the atmosphere _____.',
+        hint:'「彼の面白い顔が雰囲気を軽くした」',
+        options:['light','lightly','lighten','lighting'],
+        answer:0,
+        explanation:'make＋目的語（the atmosphere）＋形容詞。lightは「軽い・和やかな状態」を表す形容詞です。',
+        full:'His funny face made the atmosphere light.\n（彼の面白い顔が雰囲気を和ませた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The apology made things _____.',
+        hint:'「謝罪が物事をより良い状態にした」',
+        options:['better','well','good','best'],
+        answer:0,
+        explanation:'make＋目的語（things）＋形容詞。betterは「より良い状態」を表す比較級の形容詞です。',
+        full:'The apology made things better.\n（謝罪によって物事が良くなった。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The rain made the road _____.',
+        hint:'「雨が道路を危険にした」',
+        options:['dangerous','danger','dangerously','dangering'],
+        answer:0,
+        explanation:'make＋目的語（the road）＋形容詞。dangerousは「危険な状態」を表す形容詞です。',
+        full:'The rain made the road dangerous.\n（雨で道路が危険になった。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The coach\'s harsh words made the players _____.',
+        hint:'「コーチの厳しい言葉が選手たちを落ち込ませた」',
+        options:['discouraged','discouraging','discourage','discouragedly'],
+        answer:0,
+        explanation:'discouragedは「落ち込んでいる（人の状態）」。discouragingは「落ち込ませる（物・事の性質）」。',
+        full:'The coach\'s harsh words made the players discouraged.\n（コーチの厳しい言葉が選手を落ち込ませた。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'Too much sugar makes the cake _____.',
+        hint:'「砂糖が多すぎるとケーキが甘くなりすぎる」',
+        options:['sweet','sweetly','sweetness','sweeten'],
+        answer:0,
+        explanation:'make＋目的語（the cake）＋形容詞。sweetは「甘い状態」を表す形容詞です。',
+        full:'Too much sugar makes the cake sweet.\n（砂糖が多すぎるとケーキが甘くなりすぎる。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The air conditioning made the office _____.',
+        hint:'「エアコンがオフィスを快適にした」',
+        options:['comfortable','comfort','comfortably','comforting'],
+        answer:0,
+        explanation:'make＋目的語（the office）＋形容詞。comfortableは「快適な状態」を表す形容詞です。',
+        full:'The air conditioning made the office comfortable.\n（エアコンがオフィスを快適にした。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'Winning the award made him _____.',
+        hint:'「受賞が彼を有名にした」',
+        options:['famous','fame','famously','famishing'],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。famousは「有名な状態」を表す形容詞です。',
+        full:'Winning the award made him famous.\n（受賞が彼を有名にした。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The mistake made his face _____.',
+        hint:'「ミスが彼の顔を赤くさせた（赤面させた）」',
+        options:['red','redly','redness','reddening'],
+        answer:0,
+        explanation:'make＋目的語（his face）＋形容詞。redは「赤い状態」を表す形容詞です。',
+        full:'The mistake made his face red.\n（ミスで彼の顔が赤くなった。）'
+      },
+      {
+        type:'形容詞を選ぼう',
+        q:'The misunderstanding made their relationship _____.',
+        hint:'「誤解が2人の関係をぎこちなくさせた」',
+        options:['awkward','awkwardly','awkwardness','awkwarding'],
+        answer:0,
+        explanation:'make＋目的語（their relationship）＋形容詞。awkwardは「ぎこちない・気まずい状態」を表す形容詞です。',
+        full:'The misunderstanding made their relationship awkward.\n（誤解が2人の関係をぎこちなくさせた。）'
+      },
+    ]
+  },
+  {
+    id:'lv3', icon:'🔥',
+    name:'Level 3 — 超難問',
+    desc:'誤り訂正・文意判断・ひっかけ問題に挑め！',
+    pool:[
+      {
+        type:'誤り訂正',
+        q:'The news made him angrily.\n（誤りはどこ？）',
+        hint:'makeの後の補語の品詞に注目',
+        options:['angrily → angry','made → make','him → he','The news → This news'],
+        answer:0,
+        explanation:'make＋目的語の後は形容詞（補語）が必要。副詞（angrily）は置けません。正しくはangry。',
+        full:'The news made him angry.\n（そのニュースが彼を怒らせた。）'
+      },
+      {
+        type:'誤り訂正',
+        q:'The cold made my fingers numbly.\n（誤りはどこ？）',
+        hint:'makeの後の補語の品詞に注目',
+        options:['numbly → numb','made → make','my fingers → my finger','The cold → Cold'],
+        answer:0,
+        explanation:'make＋目的語の後は形容詞（補語）が必要。副詞（numbly）は置けません。正しくはnumb。',
+        full:'The cold made my fingers numb.\n（寒さで指がかじかんだ。）'
+      },
+      {
+        type:'誤り訂正',
+        q:'The victory made the team excitingly.\n（誤りはどこ？）',
+        hint:'excitedとexcitingの違いに注目',
+        options:['excitingly → excited','made → make','the team → team','The victory → Victory'],
+        answer:0,
+        explanation:'excitedは「興奮している（人の状態）」。excitingは「興奮させる（物・事の性質）」。人に使う補語はexcited。',
+        full:'The victory made the team excited.\n（勝利がチームを興奮させた。）'
+      },
+      {
+        type:'誤り訂正',
+        q:'The boring class made students boring.\n（誤りはどこ？）',
+        hint:'boredとboringの違いに注目',
+        options:['students boring → students bored','boring class → bored class','made → make','The → A'],
+        answer:0,
+        explanation:'boredは「退屈している（人の状態）」。boringは「退屈させる（物・事の性質）」。生徒の状態はbored。',
+        full:'The boring class made students bored.\n（退屈な授業が生徒たちを退屈させた。）'
+      },
+      {
+        type:'誤り訂正',
+        q:'The massage made her feel relaxing.\n（誤りはどこ？）',
+        hint:'relaxedとrelaxingの違いに注目',
+        options:['relaxing → relaxed','made → make','her → she','feel → felt'],
+        answer:0,
+        explanation:'relaxedは「リラックスした（人の状態）」。relaxingは「リラックスさせる（物・事の性質）」。人の状態はrelaxed。',
+        full:'The massage made her feel relaxed.\n（マッサージが彼女をリラックスさせた。）'
+      },
+      {
+        type:'文意に合う形容詞',
+        q:'The teacher\'s clear explanation made the grammar rule ( ___ ).',
+        hint:'「文法ルールを明確にした」\n→ 文法ルールはどんな状態になった？',
+        options:['clear','clearly','clarity','clearing'],
+        answer:0,
+        explanation:'make＋目的語（the grammar rule）＋形容詞。clearは「明確な状態」を表す形容詞です。',
+        full:'The teacher\'s clear explanation made the grammar rule clear.\n（先生の明確な説明が文法ルールをわかりやすくした。）'
+      },
+      {
+        type:'文意に合う形容詞',
+        q:'Staying up all night made her eyes _____.',
+        hint:'「徹夜で目が赤くなった」\n→ 目はどんな状態になった？',
+        options:['red','hurt','tired','all'],
+        answer:0,
+        explanation:'make＋目的語（her eyes）＋形容詞。redは「赤い状態」を表す形容詞です。tiredも使えますが、文脈上redが最適。',
+        full:'Staying up all night made her eyes red.\n（徹夜で目が赤くなった。）'
+      },
+      {
+        type:'文意に合う形容詞',
+        q:'The unfair treatment made the workers _____.',
+        hint:'「不公平な扱いが労働者を怒らせた」\n→ 労働者はどんな状態になった？',
+        options:['angry','sad','tired','bored'],
+        answer:0,
+        explanation:'unfair treatment（不公平な扱い）に対する感情はangry（怒っている）が最も自然です。',
+        full:'The unfair treatment made the workers angry.\n（不公平な扱いが労働者を怒らせた。）'
+      },
+      {
+        type:'正しい文を選ぼう',
+        q:'「彼女のスピーチが聴衆を感動させた」を正しく言うと？',
+        hint:'感動している状態：moved / 感動させる性質：moving',
+        options:[
+          'Her speech made the audience moved.',
+          'Her speech made the audience moving.',
+          'Her speech made the audience movingly.',
+          'Her speech made the audience movement.'
+        ],
+        answer:0,
+        explanation:'make＋目的語（the audience）＋形容詞。movedは「感動している（人の状態）」。movingは映画などに使います。',
+        full:'Her speech made the audience moved.\n（彼女のスピーチが聴衆を感動させた。）'
+      },
+      {
+        type:'正しい文を選ぼう',
+        q:'「その薬が彼を眠くさせた」を正しく言うと？',
+        hint:'make＋目的語＋形容詞の形を選ぼう',
+        options:[
+          'The medicine made him sleepy.',
+          'The medicine made him to be sleepy.',
+          'The medicine made him sleepily.',
+          'The medicine made him sleeping.'
+        ],
+        answer:0,
+        explanation:'make＋目的語＋形容詞。sleepyは「眠い状態」の形容詞。「to be」は不要、副詞（sleepily）も不可。',
+        full:'The medicine made him sleepy.\n（薬が彼を眠くさせた。）'
+      },
+      {
+        type:'正しい文を選ぼう',
+        q:'「運動が私の体を健康にする」を正しく言うと？',
+        hint:'make＋目的語＋形容詞の形を選ぼう',
+        options:[
+          'Exercise makes my body healthy.',
+          'Exercise makes my body health.',
+          'Exercise makes my body healthily.',
+          'Exercise makes my body to be healthy.'
+        ],
+        answer:0,
+        explanation:'make＋目的語（my body）＋形容詞（healthy）。名詞（health）や副詞（healthily）は置けません。',
+        full:'Exercise makes my body healthy.\n（運動が体を健康にする。）'
+      },
+      {
+        type:'ひっかけ問題',
+        q:'次の文のうち正しいものはどれ？',
+        hint:'make＋O＋形容詞 vs make＋O＋動詞原形 を比べよう',
+        options:[
+          'The music made me feel calm.',
+          'The music made me felt calm.',
+          'The music made me calmly.',
+          'The music made me to feel calm.'
+        ],
+        answer:0,
+        explanation:'make＋me＋feel（原形動詞）＋calm（形容詞）が正解。feltは過去形で不可、calmlyは副詞で不可、to feelのtoも不要。',
+        full:'The music made me feel calm.\n（その音楽が私を穏やかな気持ちにさせた。）'
+      },
+      {
+        type:'ひっかけ問題',
+        q:'次の文のうち正しいものはどれ？',
+        hint:'make＋O＋形容詞 の補語に何が使えるか考えよう',
+        options:[
+          'Stress can make people sick.',
+          'Stress can make people sickness.',
+          'Stress can make people sickly.',
+          'Stress can make people to be sick.'
+        ],
+        answer:0,
+        explanation:'make＋目的語（people）＋形容詞（sick）が正解。名詞（sickness）、副詞（sickly）、to be は不可。',
+        full:'Stress can make people sick.\n（ストレスは人を病気にすることがある。）'
+      },
+      {
+        type:'ひっかけ問題',
+        q:'The exciting game made all the fans _____.\n（正しい形容詞はどれ？）',
+        hint:'excitedとexcitingどちらが「ファンの状態」？',
+        options:['excited','exciting','excite','excitedly'],
+        answer:0,
+        explanation:'excitedは「興奮している（人の状態）」。excitingは「興奮させる（ゲームなどの性質）」。ファン（人）の状態なのでexcited。',
+        full:'The exciting game made all the fans excited.\n（エキサイティングな試合が全ファンを興奮させた。）'
+      },
+      {
+        type:'文意に合う形容詞',
+        q:'The strong coffee made his heart _____.',
+        hint:'「強いコーヒーが心臓をドキドキさせた」\n→ 心臓はどんな状態になった？',
+        options:['fast','faster','fastly','fasting'],
+        answer:0,
+        explanation:'make＋目的語（his heart）＋形容詞。fastは「速い状態」。「fasterにならないの？」→ 比較する対象がないのでfastが自然。',
+        full:'The strong coffee made his heart fast.\n（強いコーヒーで心臓がドキドキした。）'
+      },
+      {
+        type:'誤り訂正',
+        q:'The promotion made her more confidently than before.\n（誤りはどこ？）',
+        hint:'makeの後の補語の品詞に注目',
+        options:['confidently → confident','more → much','made → makes','than → then'],
+        answer:0,
+        explanation:'make＋目的語の後は形容詞（補語）が必要。副詞（confidently）は置けません。正しくはconfident。',
+        full:'The promotion made her more confident than before.\n（昇進が以前より自信をつけさせた。）'
+      },
+      {
+        type:'文意に合う形容詞',
+        q:'The dark room made the children _____.',
+        hint:'「暗い部屋が子どもたちをどんな状態にした？」\n最も自然なものを選ぼう',
+        options:['scared','happy','bored','motivated'],
+        answer:0,
+        explanation:'暗い部屋（dark room）が引き起こす感情として最も自然なのはscared（怖がっている状態）です。',
+        full:'The dark room made the children scared.\n（暗い部屋が子どもたちを怖がらせた。）'
+      },
+      {
+        type:'文意に合う形容詞',
+        q:'The good feedback made her work _____.',
+        hint:'「良いフィードバックが彼女の仕事をより良い状態にした」',
+        options:['better','good','well','best'],
+        answer:0,
+        explanation:'make＋目的語（her work）＋形容詞。比較する前後関係があるのでbetter（より良い）が正解。goodより自然。',
+        full:'The good feedback made her work better.\n（良いフィードバックが彼女の仕事の質を上げた。）'
+      },
+      {
+        type:'正しい文を選ぼう',
+        q:'「その知らせが彼を有名にした」を正しく言うと？',
+        hint:'make＋目的語＋形容詞の形を選ぼう',
+        options:[
+          'The news made him famous.',
+          'The news made him fame.',
+          'The news made him famously.',
+          'The news made him be famous.'
+        ],
+        answer:0,
+        explanation:'make＋目的語（him）＋形容詞（famous）。名詞（fame）、副詞（famously）、be動詞は不要。',
+        full:'The news made him famous.\n（その知らせが彼を有名にした。）'
+      },
+      {
+        type:'ひっかけ問題',
+        q:'次のうち意味が最も近い文はどれ？\n「The accident left him paralyzed.」',
+        hint:'leftは「leave＋O＋形容詞」。makeと似た構文。',
+        options:[
+          'The accident made him unable to move.',
+          'The accident made him move.',
+          'The accident made him moving.',
+          'The accident made him to be paralyzed.'
+        ],
+        answer:0,
+        explanation:'leave＋O＋形容詞はmake＋O＋形容詞と同様の構文。paralyzed（麻痺した）≒ unable to move（動けない状態）。',
+        full:'The accident left him paralyzed. ≒ The accident made him unable to move.\n（その事故が彼を動けない状態にした。）'
+      },
+    ]
+  }
+];
+
+// ================================================================
+// ゲームロジック
+// ================================================================
+const LABELS=['A','B','C','D'];
+const QUESTIONS_PER_GAME=10;
+let lives=3,maxLives=3,score=0,streak=0,maxStreak=0;
+let current=0,answered=false,results=[],questions=[];
+let selectedLevel=0;
+
+function getBest(id){return parseInt(localStorage.getItem('gq_makestate_'+id)||'0');}
+function setBest(id,v){localStorage.setItem('gq_makestate_'+id,v);}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function buildLevelGrid(){
+  const g=document.getElementById('levelGrid');
+  g.innerHTML='';
+  LEVELS.forEach((lv,idx)=>{
+    const best=getBest(lv.id);
+    const btn=document.createElement('button');
+    btn.className='level-btn'+(idx===selectedLevel?' active':'');
+    btn.innerHTML=`<span class="level-icon">${lv.icon}</span><div class="level-info"><div class="level-name">${lv.name}</div><div class="level-desc">${lv.desc}</div></div><span class="level-best">${best>0?best+'pt':'—'}</span>`;
+    btn.onclick=()=>{selectedLevel=idx;document.querySelectorAll('.level-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));};
+    g.appendChild(btn);
+  });
+}
+
+function setLives(n){
+  maxLives=n;
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('d'+n).classList.add('active');
+}
+
+function show(id){
+  ['titleScreen','quizScreen','gameoverScreen','resultScreen'].forEach(s=>document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function showTitle(){buildLevelGrid();show('titleScreen');}
+
+function startGame(){
+  lives=maxLives;score=0;streak=0;maxStreak=0;current=0;answered=false;results=[];
+  questions=shuffle(LEVELS[selectedLevel].pool).slice(0,QUESTIONS_PER_GAME);
+  show('quizScreen');renderLives();renderQuestion();
+}
+
+function renderLives(){
+  const d=document.getElementById('livesDisplay');
+  d.innerHTML='';
+  for(let i=0;i<maxLives;i++){const h=document.createElement('span');h.className='heart'+(i>=lives?' lost':'');h.textContent='❤️';d.appendChild(h);}
+}
+
+function renderQuestion(){
+  const q=questions[current];
+  const total=questions.length;
+  document.getElementById('qNumLabel').textContent=`問題 ${current+1} / ${total}`;
+  document.getElementById('progressFill').style.width=(current/total*100)+'%';
+  document.getElementById('scoreVal').textContent=score;
+  document.getElementById('streakVal').textContent=streak;
+  const rate=current===0?'—':Math.round(results.filter(Boolean).length/current*100)+'%';
+  document.getElementById('rateVal').textContent=rate;
+  document.getElementById('streakLabel').innerHTML=streak>=2?`<span class="streak-badge">🔥 ${streak}連続！</span>`:'';
+
+  document.getElementById('questionArea').innerHTML=`
+    <div class="question-card">
+      <div class="q-type">${q.type}</div>
+      <div class="q-text">${q.q.replace('_____','<span class="blank">　　　　</span>').replace(/\n/g,'<br>')}</div>
+      <div class="q-hint">${q.hint.replace(/\n/g,'<br>')}</div>
+      <div class="q-formula">make ＋ 人・物 ＋ 形容詞（状態）</div>
+    </div>`;
+
+  const oa=document.getElementById('optionsArea');
+  oa.innerHTML='';
+  const indices=shuffle([0,1,2,3]);
+  indices.forEach((origIdx,pos)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<span class="option-letter">${LABELS[pos]}</span>${q.options[origIdx]}<span class="check-icon"></span>`;
+    btn.onclick=()=>selectAnswer(origIdx,btn,q,indices);
+    oa.appendChild(btn);
+  });
+
+  document.getElementById('feedbackArea').innerHTML='';
+  document.getElementById('nextBtn').classList.add('hidden');
+  answered=false;
+}
+
+function selectAnswer(origIdx,clickedBtn,q,indices){
+  if(answered)return;
+  answered=true;
+  const correct=origIdx===q.answer;
+  document.querySelectorAll('.option-btn').forEach((b,pos)=>{
+    b.disabled=true;
+    if(indices[pos]===q.answer){b.classList.add('correct');b.querySelector('.check-icon').textContent='✓';}
+  });
+  if(!correct){clickedBtn.classList.add('wrong');clickedBtn.querySelector('.check-icon').textContent='✗';}
+
+  if(correct){
+    const bonus=streak>=2?Math.min(streak*10,50):0;
+    const pts=100+bonus;
+    score+=pts;streak++;maxStreak=Math.max(maxStreak,streak);
+    results.push(true);
+    showBurst(pts,bonus>0?`+${bonus}ボーナス!`:'');
+    document.getElementById('scoreVal').textContent=score;
+    document.getElementById('streakVal').textContent=streak;
+    if(streak>=2)document.getElementById('streakLabel').innerHTML=`<span class="streak-badge">🔥 ${streak}連続！</span>`;
+  } else {
+    streak=0;lives--;
+    results.push(false);
+    document.getElementById('streakVal').textContent='0';
+    document.getElementById('streakLabel').innerHTML='';
+    renderLives();
+  }
+
+  document.getElementById('feedbackArea').innerHTML=`
+    <div class="feedback ${correct?'correct':'wrong'}">
+      <div class="feedback-head">${correct?'🎉 正解！':'😢 不正解…'}</div>
+      <div>${q.explanation}</div>
+      <div class="feedback-full">📌 ${q.full.replace(/\n/g,'<br>')}</div>
+    </div>`;
+
+  if(lives<=0){setTimeout(showGameOver,1500);}
+  else{
+    const nb=document.getElementById('nextBtn');
+    nb.classList.remove('hidden');
+    nb.textContent=current+1>=questions.length?'結果を見る 🏆':'次の問題へ →';
+  }
+}
+
+function showBurst(pts,extra){
+  const el=document.createElement('div');
+  el.className='points-burst';
+  el.textContent='+'+pts+'pt '+extra;
+  el.style.left=(Math.random()*40+30)+'%';
+  el.style.top='40%';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),800);
+}
+
+function nextQuestion(){
+  current++;
+  if(current>=questions.length)showResult();
+  else renderQuestion();
+}
+
+function showGameOver(){
+  document.getElementById('goScore').textContent=score+'pt';
+  document.getElementById('goQs').textContent=current+1;
+  document.getElementById('goStreak').textContent=maxStreak;
+  show('gameoverScreen');
+}
+
+function showResult(){
+  const correct=results.filter(Boolean).length;
+  const pct=correct/questions.length;
+  let grade,trophy,msg;
+  if(pct===1)      {grade='S';trophy='🏆';msg='完璧！全問正解！\nmake＋人・物＋状態を完全マスター！';}
+  else if(pct>=0.8){grade='A';trophy='🥇';msg='素晴らしい！\nあと少しで完璧です！';}
+  else if(pct>=0.6){grade='B';trophy='🥈';msg='よく頑張りました！\nもう一度チャレンジしよう！';}
+  else             {grade='C';trophy='🥉';msg='解説をよく読んで復習しよう！\nもう一度チャレンジ！';}
+
+  const colors={S:'#f9ca24',A:'#2ed573',B:'#7c5cfc',C:'#fc5c7d'};
+  const lid=LEVELS[selectedLevel].id;
+  const prev=getBest(lid);
+  if(score>prev)setBest(lid,score);
+
+  document.getElementById('resultTrophy').textContent=trophy;
+  document.getElementById('resultGrade').textContent=grade;
+  document.getElementById('resultGrade').style.color=colors[grade];
+  document.getElementById('resultMsg').textContent=msg;
+  document.getElementById('finalScore').textContent=score+'pt';
+  document.getElementById('finalCorrect').textContent=correct+' / '+questions.length;
+  document.getElementById('finalStreak').textContent=maxStreak;
+  document.getElementById('finalBest').textContent=score>prev?'🎉 更新！'+score+'pt':prev+'pt';
+
+  const dl=document.getElementById('detailList');
+  dl.innerHTML='';
+  questions.forEach((q,i)=>{
+    const ok=results[i];
+    const item=document.createElement('div');
+    item.className='detail-item';
+    item.innerHTML=`<span class="detail-mark">${ok?'✅':'❌'}</span><div class="detail-info"><div class="detail-q">Q${i+1}: ${q.q.replace('_____','…').split('\n')[0]}</div><div class="detail-ans">✔ ${q.options[q.answer]}</div></div>`;
+    dl.appendChild(item);
+  });
+  show('resultScreen');
+}
+
+showTitle();
+</script>
+</body>
+</html>
